@@ -21,6 +21,7 @@ def create_todo(todo: TodoCreate):
     next_id += 1
     return new_todo 
 
+
 @app.get("/todos/{todo_id}")
 def get_todo(todo_id:int):
     for todo in todos:
