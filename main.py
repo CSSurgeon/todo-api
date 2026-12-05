@@ -27,7 +27,7 @@ def get_todo(todo_id:int):
     for todo in todos:
         if todo["id"] == todo_id:
             return todo
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo id is not found")
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found")
 
 @app.patch("/todos/{todo_id}", response_model=Todo)
 def change_todo(todo_id: int, todo_update: TodoUpdate):
@@ -47,6 +47,7 @@ def delete_todo(todo_id: int):
             todos.remove(todo)
             return todo
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found")
+
 
 
 
