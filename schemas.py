@@ -1,9 +1,13 @@
 from pydantic import BaseModel
 
+
 class TodoCreate(BaseModel):
-    title: str 
+    title: str
+
 
 class Todo(BaseModel):
+    model_config = {"from_attributes": True}
+
     id: int
     title: str
     done: bool = False

@@ -1,17 +1,35 @@
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, status, Depends
+from pytest import Session
+from database import SessionLocal, engine, Base
 from schemas import TodoCreate, Todo, TodoUpdate
+import models 
 
+Base.metadata.create_all(bind = engine)
 app = FastAPI()
 todos = []
 next_id = 1
 
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+    
 @app.get("/todos")
-def get_all_todos():
-    return todos
+def get_all_todos(db: Session = Depends(get_db)):
+    return db.query(models.Todo).all()
 
 @app.post("/todos", response_model=Todo, status_code=status.HTTP_201_CREATED)
-def create_todo(todo: TodoCreate):
-    global next_id
+def create_todo(todo: TodoCreate, db: Session = Depends(get_db)):
+    db_todo = models.Todo(title = todo.title)
+
+    db.add(db_todo)
+    db.commit()
+    db.refresh(db_todo)
+
+    return db_todo
+
     new_todo = {
         "id": next_id,
         "title": todo.title,
