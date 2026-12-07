@@ -6,8 +6,7 @@ import models
 
 Base.metadata.create_all(bind = engine)
 app = FastAPI()
-todos = []
-next_id = 1
+
 
 def get_db():
     db = SessionLocal()
@@ -30,43 +29,39 @@ def create_todo(todo: TodoCreate, db: Session = Depends(get_db)):
 
     return db_todo
 
-    new_todo = {
-        "id": next_id,
-        "title": todo.title,
-        "done": False
-    }
-    todos.append(new_todo)
-    next_id += 1
-    return new_todo 
-
 
 @app.get("/todos/{todo_id}")
-def get_todo(todo_id:int):
-    for todo in todos:
-        if todo["id"] == todo_id:
-            return todo
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found")
+def get_todo(todo_id:int, db: Session = Depends(get_db)):
+    todo = db.get(models.Todo, todo_id)
+    if not todo:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found")
+    return todo
 
 @app.patch("/todos/{todo_id}", response_model=Todo)
-def change_todo(todo_id: int, todo_update: TodoUpdate):
-    for todo in todos:
-        if todo["id"] == todo_id:
-            if todo_update.title is not None:
-                todo["title"] = todo_update.title
-            if todo_update.done is not None:
-                todo["done"] = todo_update.done
-            return todo
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found")
+def change_todo(todo_id: int, todo_update: TodoUpdate, db: Session = Depends(get_db)):
+    todo = db.get(models.Todo, todo_id)
+    if not todo:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found")
+    if todo_update.title is not None:
+       todo.title = todo_update.title
+    if todo_update.done is not None: 
+       todo.done = todo_update.done
+
+    db.commit()
+    db.refresh(todo) 
+    return todo
+
+    
 
 @app.delete("/todos/{todo_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_todo(todo_id: int):
-    for todo in todos:
-        if todo["id"] == todo_id:
-            todos.remove(todo)
-            return todo
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found")
+def delete_todo(todo_id: int, db: Session = Depends(get_db)):
+    todo = db.get(models.Todo, todo_id)
+    if not todo:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found")
 
-
+    db.delete(todo)
+    db.commit()
+    return 
 
 
 
