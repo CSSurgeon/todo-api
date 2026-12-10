@@ -2,14 +2,14 @@ from fastapi.testclient import TestClient
 import pytest
 from sqlalchemy.orm import sessionmaker
 from database import Base, SessionLocal
-import main
-from main import app , get_db
+from database import get_db
+from main import app
 from sqlalchemy import create_engine
 
 
 URL = "sqlite:///./test.db"
 engine = create_engine(URL, connect_args={"check_same_thread": False})
-TestSessionLocal = sessionmaker(autocommit= False,autoflush=False,bind=engine)
+TestSessionLocal = sessionmaker(autoflush=False,bind=engine)
 def get_testdb():
     testdb = TestSessionLocal()
     try:
@@ -28,5 +28,4 @@ def reset_state():
 @pytest.fixture
 def client():
     return TestClient(app)
-
 
