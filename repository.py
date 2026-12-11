@@ -19,7 +19,7 @@ def create_new_todo(todo: TodoCreate, db: Session):
 
     return db_todo
 
-def get_todo_info(todo_id:int, db: Session):
+def get_todo_info(todo_id: int, db: Session):
     todo = db.get(models.Todo, todo_id)
     return todo
 
