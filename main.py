@@ -1,10 +1,10 @@
 from fastapi import FastAPI, HTTPException, status, Depends
 from sqlalchemy.orm import Session
 from database import SessionLocal, engine, Base, get_db
-from repository import get_todo_info, get_todos, create_new_todo, remove_todo, update_todo
+from repository import get_todo_info, get_todos, create_new_todo, remove_todo
 from schemas import TodoCreate, Todo, TodoUpdate
 import models
-from service import get_todo_or_404 
+from service import get_todo_or_404, update_todo 
 
 Base.metadata.create_all(bind = engine)
 app = FastAPI()
@@ -25,8 +25,8 @@ def get_todo(todo_id:int, db: Session = Depends(get_db)):
 
 @app.patch("/todos/{todo_id}", response_model=Todo)
 def change_todo(todo_id: int, todo_update: TodoUpdate, db: Session = Depends(get_db)):
-    get_todo_or_404(db=db, todo_id=todo_id)
-    todo = update_todo(todo_id, todo_update, db)
+    todo =get_todo_or_404(db=db, todo_id=todo_id)
+    update_todo(db=db,todo_update=todo_update,todo_id=todo_id)
     return todo 
 
 
