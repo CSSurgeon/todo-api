@@ -1,4 +1,5 @@
 from fastapi.testclient import TestClient
+import pytest
 from main import app
 
 
@@ -43,4 +44,15 @@ def test_delete_todo(client):
     get_response = client.get(f"/todos/{todo['id']}")
     assert get_response.status_code == 404
 
+@pytest.mark.parametrize("title, expected_status", [
+("", 422),         
+    ("a", 201),         
+    ("a" * 50, 201),  
+    ("a" * 100, 201),  
+    ("a" * 101, 422),   
+    ("a" * 200, 422)
+])
+def test_create_todo_title_validation(client, title, expected_status):
+    response = client.post("/todos", json={"title": title})
+    assert response.status_code == expected_status
      
