@@ -1,5 +1,6 @@
 from fastapi import HTTPException
 import repository
+from security import hash_password
 
 
 def get_todo_or_404(db, todo_id):
@@ -18,6 +19,11 @@ def update_todo(db, todo_id, todo_update):
         todo.done = todo_update.done
     repository.save_todo(todo=todo, db=db)
     return todo
-   
-   
-      
+
+def register_user(db, user_data):
+    user = repository.get_user_by_username(db,user_data.username)
+    if  user:
+        raise HTTPException(status_code=409,detail="Username already taken")
+    
+    hashed_pw = hash_password(user_data.password)
+    return repository.create_user(db, username=user_data.username, hashed_password=hashed_pw)

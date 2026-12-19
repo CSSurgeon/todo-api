@@ -56,3 +56,18 @@ def test_create_todo_title_validation(client, title, expected_status):
     response = client.post("/todos", json={"title": title})
     assert response.status_code == expected_status
      
+def test_register_success(client):
+    response = client.post("/register", json={"username":"Ali", "password": "okaaaaaa"})
+    
+    assert response.status_code== 201
+    data = response.json()
+    assert data["username"] == "Ali" 
+    assert "id" in data
+    assert "password" not in data
+
+def test_register_duplicate(client):
+    payload = {"username": "Ali", "password": "okaaaaaa"}
+    first_response = client.post("/register", json=payload)
+    assert first_response.status_code == 201
+    secound_response = client.post("/register", json=payload)
+    assert secound_response.status_code == 409

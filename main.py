@@ -2,9 +2,10 @@ from fastapi import FastAPI, HTTPException, status, Depends
 from sqlalchemy.orm import Session
 from database import SessionLocal, engine, Base, get_db
 from repository import get_todo_info, get_todos, create_new_todo, remove_todo
-from schemas import TodoCreate, Todo, TodoUpdate
+from schemas import TodoCreate, Todo, TodoUpdate, UserCreate, UserOut
 import models
-from service import get_todo_or_404, update_todo 
+from service import get_todo_or_404, update_todo
+import service 
 
 Base.metadata.create_all(bind = engine)
 app = FastAPI()
@@ -34,6 +35,13 @@ def change_todo(todo_id: int, todo_update: TodoUpdate, db: Session = Depends(get
 def delete_todo(todo_id: int, db: Session = Depends(get_db)):
     todo = get_todo_or_404(db=db, todo_id=todo_id)
     remove_todo(todo, db)
+
+@app.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+def register(user_data: UserCreate, db: Session = Depends(get_db)):
+    return service.register_user(db, user_data)
+
+
+
     
 
 

@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException, status, Depends
 from sqlalchemy.orm import Session
 from database import get_db
 import models
+from models import User
 from schemas import TodoCreate, Todo, TodoUpdate
 
 
@@ -34,3 +35,13 @@ def save_todo(todo: TodoUpdate , db: Session):
       db.commit()
       db.refresh(todo)
       return todo 
+
+def get_user_by_username(db, username):
+    return db.query(User).filter(User.username==username).first()
+
+def create_user(db, username, hashed_password):
+    db_user = User(username=username, hashed_password=hashed_password)
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    return db_user 
