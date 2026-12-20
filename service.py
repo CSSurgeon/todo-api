@@ -1,6 +1,8 @@
+import token
+
 from fastapi import HTTPException
 import repository
-from security import hash_password
+from security import DUMMY_HASH, create_access_token, hash_password, verify_password
 
 
 def get_todo_or_404(db, todo_id):
@@ -27,3 +29,14 @@ def register_user(db, user_data):
     
     hashed_pw = hash_password(user_data.password)
     return repository.create_user(db, username=user_data.username, hashed_password=hashed_pw)
+def login_user(db, username, password):
+    user = repository.get_user_by_username(db, username)
+    if not user:
+        verify_password(password, DUMMY_HASH)
+        raise HTTPException(status_code=401, detail="Incorrect username or password")
+    if not verify_password(password, user.hashed_password):
+        raise  HTTPException(status_code=401, detail="Incorrect username or password")
+    access_token=create_access_token({"sub": str(user.id)})
+    return {"access_token": access_token, "token_type": "bearer"}
+    
+    

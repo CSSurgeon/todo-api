@@ -71,3 +71,29 @@ def test_register_duplicate(client):
     assert first_response.status_code == 201
     secound_response = client.post("/register", json=payload)
     assert secound_response.status_code == 409
+def test_login_success(client):
+    payload = {"username": "John", "password": "okaaaaaa"}
+    register_response = client.post("/register", json=payload)
+    assert register_response.status_code == 201
+    login_response = client.post("/login", json=payload)
+    assert login_response.status_code == 200
+    data = login_response.json()
+
+    assert data["access_token"]
+    assert "access_token" in data
+    assert data["token_type"] == "bearer"
+
+def test_login_wrong_password(client):
+    register_response = client.post("/register", json={"username": "John", "password": "okaaaaaa"})
+    assert register_response.status_code == 201
+    login_response = client.post("/login", json={"username": "John", "password": "akaaaaaa"})
+    assert login_response.status_code == 401
+
+def test_login_unknown_user(client):
+    register_response = client.post("/register", json={"username": "John", "password": "okaaaaaa"})
+    assert register_response.status_code == 201
+    login_response = client.post("/login", json={"username": "Alex", "password": "akaaaaaa"})
+    assert login_response.status_code == 401 
+    assert login_response.json()["detail"] == "Incorrect username or password" 
+
+    
