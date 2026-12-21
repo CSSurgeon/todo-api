@@ -45,3 +45,7 @@ def create_user(db, username, hashed_password):
     db.commit()
     db.refresh(db_user)
     return db_user 
+
+def get_user_by_id(db, user_id):
+    user = db.get(models.User,user_id)
+    return user

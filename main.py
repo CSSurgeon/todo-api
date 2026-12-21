@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, status, Depends
 from sqlalchemy.orm import Session
 from database import SessionLocal, engine, Base, get_db
+from dependencies import get_current_user
 from repository import get_todo_info, get_todos, create_new_todo, remove_todo
 from schemas import TodoCreate, Todo, TodoUpdate, Token, UserCreate, UserOut
 import models
@@ -45,7 +46,10 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
 @app.post("/login", response_model=Token,status_code=status.HTTP_200_OK)
 def login(user_in: schemas.LoginRequest, db: Session = Depends(get_db)):
     return service.login_user(db,user_in.username,user_in.password)
-    
+
+@app.get("/me", response_model=UserOut)
+def get_me(current_user: models.User = Depends(get_current_user)):
+    return current_user 
 
 
 

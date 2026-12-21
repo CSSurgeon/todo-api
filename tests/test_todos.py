@@ -96,4 +96,32 @@ def test_login_unknown_user(client):
     assert login_response.status_code == 401 
     assert login_response.json()["detail"] == "Incorrect username or password" 
 
+def test_me_success(client):
+    register_response = client.post("/register", json={"username": "John", "password": "12345678"})
+    assert register_response.status_code == 201
+    login_response = client.post("/login", json={"username": "John", "password": "12345678"})
+    assert login_response.status_code == 200 
+    token = login_response.json()["access_token"]
+    me_response= client.get(
+        "/me",  headers={"Authorization": f"Bearer {token}"},)
+    assert me_response.status_code == 200
+    data = me_response.json()
+    assert data["username"] == "John"
+    assert "id" in data
+    assert "password" not in data
+    assert "hashed_password" not in data 
+
+
+def test_me_without_token(client): 
+    me_response= client.get(
+            "/me")
+    assert me_response.status_code == 401 
+def test_me_invalid_token(client):
+    me_response= client.get(
+            "/me",  headers={"Authorization": f"Bearer abc "})
+    assert me_response.status_code == 401
+    data = me_response.json()
+    assert data["detail"] == "Invalid or expired token"
+
     
+

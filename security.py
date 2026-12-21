@@ -1,3 +1,4 @@
+from fastapi import HTTPException, status
 from pwdlib import PasswordHash
 from datetime import datetime, timedelta,timezone
 import jwt
@@ -21,4 +22,14 @@ def create_access_token(data: dict) -> str:
     encode_jwt = jwt.encode(to_encode,SECRET_KEY,algorithm=ALGORITHM)
     return encode_jwt 
 
+def decode_access_token(token: str) -> int:
+    try:
+        payload = jwt.decode(token,SECRET_KEY,algorithms=[ALGORITHM])
+        sub = payload.get("sub")
+
+        if sub is None:
+           raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Invalid or expired token")
+        return int(sub)
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Invalid or expired token")
     
