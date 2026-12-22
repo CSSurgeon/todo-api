@@ -14,28 +14,26 @@ app = FastAPI()
 
 
 @app.get("/todos")
-def get_all_todos(db: Session = Depends(get_db)):
-    return get_todos(db)
+def get_all_todos(db: Session = Depends(get_db),current_user: models.User = Depends(get_current_user)):
+    return get_todos(db=db, user_id=current_user.id)
 
 @app.post("/todos", response_model=Todo, status_code=status.HTTP_201_CREATED)
-def create_todo(todo: TodoCreate, db: Session = Depends(get_db)):
-    return create_new_todo(todo, db)
+def create_todo(todo: TodoCreate, db: Session = Depends(get_db),current_user: models.User = Depends(get_current_user)):
+    return create_new_todo(todo=todo, db=db, user_id=current_user.id)
 
 @app.get("/todos/{todo_id}")
-def get_todo(todo_id:int, db: Session = Depends(get_db)):
-    return get_todo_or_404(db=db, todo_id=todo_id)
+def get_todo(todo_id:int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    return get_todo_or_404(db=db, todo_id=todo_id, user_id=current_user.id)
      
 
 @app.patch("/todos/{todo_id}", response_model=Todo)
-def change_todo(todo_id: int, todo_update: TodoUpdate, db: Session = Depends(get_db)):
-    todo =get_todo_or_404(db=db, todo_id=todo_id)
-    update_todo(db=db,todo_update=todo_update,todo_id=todo_id)
-    return todo 
-
+def change_todo(todo_id: int, todo_update: TodoUpdate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user) ):
+    return update_todo(db=db,todo_update=todo_update,todo_id=todo_id,user_id=current_user.id)
+    
 
 @app.delete("/todos/{todo_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_todo(todo_id: int, db: Session = Depends(get_db)):
-    todo = get_todo_or_404(db=db, todo_id=todo_id)
+def delete_todo(todo_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    todo = get_todo_or_404(db=db, todo_id=todo_id,user_id=current_user.id)
     remove_todo(todo, db)
 
 @app.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)

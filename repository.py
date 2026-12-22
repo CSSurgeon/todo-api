@@ -8,11 +8,11 @@ from schemas import TodoCreate, Todo, TodoUpdate
 
 app = FastAPI()
 
-def get_todos(db):
-    return db.query(models.Todo).all()
+def get_todos(db,user_id):
+    return db.query(models.Todo).filter(models.Todo.user_id==user_id).all()
 
-def create_new_todo(todo: TodoCreate, db: Session):
-    db_todo = models.Todo(title=todo.title)
+def create_new_todo(todo: TodoCreate, user_id: int ,db: Session):
+    db_todo = models.Todo(title=todo.title,user_id=user_id)
 
     db.add(db_todo)
     db.commit()
@@ -20,8 +20,9 @@ def create_new_todo(todo: TodoCreate, db: Session):
 
     return db_todo
 
-def get_todo_info(todo_id: int, db: Session):
-    todo = db.get(models.Todo, todo_id)
+
+def get_todo_info(todo_id: int, user_id: int,db: Session):
+    todo = db.query(models.Todo).filter(models.Todo.id == todo_id, models.Todo.user_id == user_id).first()
     return todo
 
 
