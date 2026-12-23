@@ -2,11 +2,21 @@ from fastapi.testclient import TestClient
 import pytest
 from main import app
 
+@pytest.fixture 
+def auth_headers(client):
+    register = client.post("/register", json={"username":"Ali", "password": "okaaaaaa"}) 
+    assert register.status_code== 201
+    login = client.post("/login", json={"username":"Ali", "password": "okaaaaaa"})
+    assert login.status_code == 200
+    token = login.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
 
-def test_post(client):
+
+
+def test_post(client,auth_headers):
     payload = {"title": "Купить хлеб"}
 
-    response = client.post("/todos", json=payload)
+    response = client.post("/todos",headers=auth_headers, json=payload)
     assert response.status_code == 201
 
     data = response.json()
@@ -15,19 +25,19 @@ def test_post(client):
     assert "id" in data
     assert data["id"] is not None
 
-def test_get_todos_empty(client):
-    response = client.get("/todos")
+def test_get_todos_empty(client,auth_headers):
+    response = client.get("/todos",headers=auth_headers)
     assert response.status_code == 200
     assert response.json() == []
 
-def test_get_todo_not_found(client):
-    response = client.get("/todos/999")
+def test_get_todo_not_found(client,auth_headers):
+    response = client.get("/todos/999",headers=auth_headers)
     assert response.status_code == 404
     assert response.json() == {"detail": "Todo not found"}
 
-def test_update_todo(client):
-    todo = client.post("/todos", json={"title":"Купит Хлеб"}).json()
-    response = client.patch(f"/todos/{todo['id']}", json={"done": True})
+def test_update_todo(client,auth_headers):
+    todo = client.post("/todos",headers=auth_headers, json={"title":"Купит Хлеб"}).json()
+    response = client.patch(f"/todos/{todo['id']}",headers=auth_headers, json={"done": True})
     assert response.status_code == 200
     assert response.json() == {
         "id" : todo['id'],
@@ -35,13 +45,13 @@ def test_update_todo(client):
         "done": True,
     }
 
-def test_delete_todo(client):
-    todo = client.post("/todos", json={"title":"Купит Хлеб"}).json()
+def test_delete_todo(client,auth_headers):
+    todo = client.post("/todos",headers=auth_headers, json={"title":"Купит Хлеб"}).json()
 
-    response = client.delete(f"/todos/{todo['id']}")
+    response = client.delete(f"/todos/{todo['id']}",headers=auth_headers)
     assert response.status_code == 204 
 
-    get_response = client.get(f"/todos/{todo['id']}")
+    get_response = client.get(f"/todos/{todo['id']}",headers=auth_headers)
     assert get_response.status_code == 404
 
 @pytest.mark.parametrize("title, expected_status", [
@@ -52,8 +62,8 @@ def test_delete_todo(client):
     ("a" * 101, 422),   
     ("a" * 200, 422)
 ])
-def test_create_todo_title_validation(client, title, expected_status):
-    response = client.post("/todos", json={"title": title})
+def test_create_todo_title_validation(client, title, expected_status,auth_headers):
+    response = client.post("/todos", headers=auth_headers, json={"title": title})
     assert response.status_code == expected_status
      
 def test_register_success(client):
@@ -125,3 +135,35 @@ def test_me_invalid_token(client):
 
     
 
+def test_cannot_access_other_users_todo(client,auth_headers):
+    create_response = client.post("/todos",headers=auth_headers,json={"title": "Buying car"})
+    assert create_response.status_code== 201
+    todo_id = create_response.json()["id"]
+    
+    user_b_credintals={"username": "John", "password": "12345678"}
+    
+    reg_b = client.post("/register", json= user_b_credintals)
+    assert reg_b.status_code == 201
+    
+    log_b = client.post("/login", json = user_b_credintals)
+    assert log_b.status_code == 200
+    
+    token_b = log_b.json()["access_token"]
+    headers_b = {"Authorization": f"Bearer {token_b}"}
+    
+    response = client.get(f"/todos/{todo_id}", headers=headers_b)
+    assert response.status_code == 404
+    
+    response = client.patch(f"/todos/{todo_id}", headers=headers_b, json={"title": "buying toy"})
+    assert response.status_code == 404
+    
+    response = client.delete(f"/todos/{todo_id}", headers=headers_b)
+    assert response.status_code == 404
+    
+    response = client.get("/todos", headers=headers_b)
+    assert response.status_code == 200
+    assert response.json() == []
+    
+    response = client.get(f"/todos/{todo_id}",headers=auth_headers)
+    assert response.status_code == 200
+    
