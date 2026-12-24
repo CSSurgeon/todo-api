@@ -2,9 +2,15 @@ from fastapi import HTTPException, status
 from pwdlib import PasswordHash
 from datetime import datetime, timedelta,timezone
 import jwt
+import os 
+from dotenv import load_dotenv
+
 
 password_hash = PasswordHash.recommended()
-SECRET_KEY="7e24a3a7e1315576429e4c46ce9b6f73cf2df23bd27e1ab0c61659f35fdd08cf"
+load_dotenv()
+SECRET_KEY= os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY is not set. Add it to .env")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30 
 DUMMY_HASH = password_hash.hash("dummypassword")

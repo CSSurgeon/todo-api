@@ -1,3 +1,5 @@
+import os
+os.environ["SECRET_KEY"] = "test-secret-key"
 from fastapi.testclient import TestClient
 import pytest
 from sqlalchemy.orm import sessionmaker
@@ -5,7 +7,6 @@ from database import Base, SessionLocal
 from database import get_db
 from main import app
 from sqlalchemy import create_engine
-
 
 URL = "sqlite:///./test.db"
 engine = create_engine(URL, connect_args={"check_same_thread": False})
