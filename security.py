@@ -15,6 +15,9 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30 
 DUMMY_HASH = password_hash.hash("dummypassword")
 
+load_dotenv()
+DATABASE_URL = os.getenv("DATABASE_URL","sqlite:///./todo.db")
+
 def hash_password(password: str) -> str:
     return password_hash.hash(password)
 
