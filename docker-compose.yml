@@ -1,20 +1,20 @@
 services:
   db:
-    image: postgres:16
+    image: postgres:16                      # готовый образ Postgres, версия 16
     environment:
       POSTGRES_USER: todo
-      POSTGRES_PASSWORD: bokosh2008          # придумай пароль
+      POSTGRES_PASSWORD: bokosh2008
       POSTGRES_DB: todo
     volumes:
-      - pgdata:/var/lib/postgresql/data  # имя хранилища для данных
+     - pgdata:/var/lib/postgresql/data                   # имя хранилища : папка данных Postgres внутри
 
   api:
-    build: .
+    build: .                      # где лежит Dockerfile
     ports:
-      - "8000:8000"                     # порт компа : порт контейнера
-    env_file: .env
+      - "8000:8000"                   # комп : контейнер
+    env_file: .env                   # откуда взять SECRET_KEY
     environment:
-      DATABASE_URL: postgresql+psycopg://todo:bokosh2008@db:5432/todo 
+      DATABASE_URL: postgresql+psycopg://todo:bokosh2008@db:5432/todo             # логин:пароль@хост:порт/база
     depends_on:
       - db
 
